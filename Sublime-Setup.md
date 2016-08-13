@@ -11,4 +11,6 @@
 4. other package to use and install
 * vintage
 * git
-   
+
+more can be found in
+`http://docs.sublimetext.info/en/latest/extensibility/packages.html`
