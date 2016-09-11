@@ -177,4 +177,4 @@ sudo swapon /swapfile
 The system will only use this space until the next reboot, but the only time that the server is likely to exceed its available memory is during the build processes, so this shouldn't be a problem.
 ***
 
-Later on Installing Laravel
+Later on [Installing Laravel](https://github.com/michimawan/campur-campur/wiki/Installing-Laravel)
