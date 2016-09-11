@@ -3,7 +3,7 @@ This document is just a duplicate of [digitalocean.com](https://www.digitalocean
 ## Introduction
 Laravel is a modern, open source PHP framework for web developers. It aims to provide an easy, elegant way for developers to get a fully functional web application running quickly.
 
-In this guide, we will discuss how to install Laravel on Ubuntu 14.04. We will be using Nginx as our web server and will be working with the most recent version of Laravel at the time of this writing, version 4.2.
+In this guide, we will discuss how to install Laravel on Ubuntu 14.04. We will be using Nginx as our web server and will be working with the most recent version of Laravel at the time of this writing, version 4.2. (Edited by me, still work on Laravel 5.3)
 
 ## Install the Backend Components
 The first thing that we need to do to get started with Laravel is install the stack that will support it. We can do this through Ubuntu's default repositories.
@@ -39,3 +39,37 @@ Now, we can restart the php5-fpm service in order to implement the changes that 
 sudo service php5-fpm restart
 ```
 Our PHP is now completely configured and we can move on.
+***
+
+## Configure Nginx and the Web Root
+The next item that we should address is the web server. This will actually involve two distinct steps.
+
+The first step is configuring the document root and directory structure that we will use to hold the Laravel files. We are going to place our files in a directory called `/var/www/laravel` (you can change it wherever you want, `e.g.: ~/my_project, ~/Workspace/my_project`
+
+At this time, only the top-level of this path `(/var)` is created. We can create the entire path in one step by passing the `-p` flag to our `mkdir` command. This instructs the utility to create any necessary parent path elements needed to construct a given path:
+```
+sudo mkdir -p /var/www/laravel
+```
+Now that we have a location set aside for the Laravel components, we can move on to editing the Nginx server blocks.
+
+Open the default server block configuration file with sudo privileges
+```
+sudo nano /etc/nginx/sites-available/default
+```
+Upon installation, this file will have quite a few explanatory comments, but the basic structure will look like this:
+```
+server {
+        listen 80 default_server;
+        listen [::]:80 default_server ipv6only=on;
+
+        root /usr/share/nginx/html;
+        index index.html index.htm;
+
+        server_name localhost;
+
+        location / {
+                try_files $uri $uri/ =404;
+        }
+}
+```
+This provides a good basis for the changes that we will be making.
