@@ -97,7 +97,8 @@ Next, we should set the `server_name` directive to reference the actual domain n
 We also need to modify the way that Nginx will handle requests. This is done through the `try_files` directive. We want it to try to serve the request as a file first. If it cannot find a file of the correct name, it should attempt to serve the default index file for a directory that matches the request. Failing this, it should pass the request to the `index.php` file as a query parameter.
 
 The changes described above can be implemented like this:
-```
+<pre>
+<code>
 server {
         listen 80 default_server;
         listen [::]:80 default_server ipv6only=on;
@@ -105,10 +106,75 @@ server {
         root /var/www/laravel/public;
         index index.php index.html index.htm;
 
-        server_name `server_domain_or_IP`;
+        server_name <b>server_domain_or_IP</b>;
 
         location / {
-                try_files $uri $uri/ `/index.php?$query_string`;
+                try_files $uri $uri/ <b>/index.php?$query_string</b>;
         }
 }
+</code>
+</pre>
+
+Finally, we need to create a block that handles the actual execution of any PHP files. This will apply to any files that end in `.php`. It will try the file itself and then try to pass it as a parameter to the `index.php` file.
+
+We will set the `fastcgi_*` directives so that the path of requests are correctly split for execution, and make sure that Nginx uses the socket that `php5-fpm` is using for communication and that the `index.php` file is used as the index for these operations.
+
+We will then set the `SCRIPT_FILENAME` parameter so that PHP can locate the requested files correctly. When we are finished, the completed file should look like this:
+<pre>
+<code>
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server ipv6only=on;
+
+    root /var/www/laravel/public;
+    index index.php index.html index.htm;
+
+    server_name server_domain_or_IP;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+<b>
+    location ~ \.php$ {
+        try_files $uri /index.php =404;
+        fastcgi_split_path_info ^(.+\.php)(/.+)$;
+        fastcgi_pass unix:/var/run/php5-fpm.sock;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+</b>
+}
+</pre>
+</code>
+
+Save and close the file when you are finished.
+
+Because we modified the default server block file, which is already enabled, we simply need to restart Nginx for our configuration changes to be picked up:
 ```
+sudo service nginx restart
+```
+***
+## Create Swap File (Optional)
+Before we go about installing Composer and Laravel, it might be a good idea to enable some swap on your server so that the build completes correctly. This is generally only necessary if you are operating on a server without much memory (like a `512mb` Droplet).
+
+Swap space will allow the operating system to temporarily move data from memory onto the disk when the amount of information in memory exceeds the physical memory space available. This will prevent your applications or system from crashing with an out of memory (OOM) exception when doing memory intensive tasks.
+
+We can very easily set up some swap space to let our operating system shuffle some of this to the disk when necessary. As mentioned above, this is probably only necessary if you have less than 1GB of ram available.
+
+First, we can create an empty 1GB file by typing:
+```
+sudo fallocate -l 1G /swapfile
+```
+We can format it as swap space by typing:
+```
+sudo mkswap /swapfile
+```
+Finally, we can enable this space so that the kernel begins to use it by typing:
+```
+sudo swapon /swapfile
+```
+The system will only use this space until the next reboot, but the only time that the server is likely to exceed its available memory is during the build processes, so this shouldn't be a problem.
+***
+
+Later on Installing Laravel
