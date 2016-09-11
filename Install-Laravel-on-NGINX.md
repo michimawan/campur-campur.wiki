@@ -73,3 +73,42 @@ server {
 }
 ```
 This provides a good basis for the changes that we will be making.
+
+The first thing we need to change is the location of the document root. Laravel will be installed in the `/var/www/laravel` directory that we created.
+
+However, the base files that are used to drive the app are kept in a subdirectory within this called `public`. This is where we will set our document root. In addition, we will tell Nginx to serve any `index.php` files before looking for their HTML counterparts when requesting a directory location:
+```
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server ipv6only=on;
+
+    root /var/www/laravel/public;
+    index index.php index.html index.htm;
+
+    server_name localhost;
+
+    location / {
+            try_files $uri $uri/ =404;
+    }
+}
+```
+Next, we should set the `server_name` directive to reference the actual domain name of our server. If you do not have a domain name, feel free to use your server's IP address.
+
+We also need to modify the way that Nginx will handle requests. This is done through the `try_files` directive. We want it to try to serve the request as a file first. If it cannot find a file of the correct name, it should attempt to serve the default index file for a directory that matches the request. Failing this, it should pass the request to the `index.php` file as a query parameter.
+
+The changes described above can be implemented like this:
+```
+server {
+        listen 80 default_server;
+        listen [::]:80 default_server ipv6only=on;
+
+        root /var/www/laravel/public;
+        index index.php index.html index.htm;
+
+        server_name `server_domain_or_IP`;
+
+        location / {
+                try_files $uri $uri/ `/index.php?$query_string`;
+        }
+}
+```
