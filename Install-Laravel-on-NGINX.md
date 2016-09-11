@@ -1,0 +1,41 @@
+This document is just a duplicate of [digitalocean.com](https://www.digitalocean.com/community/tutorials/how-to-install-laravel-with-an-nginx-web-server-on-ubuntu-14-04)
+
+## Introduction
+Laravel is a modern, open source PHP framework for web developers. It aims to provide an easy, elegant way for developers to get a fully functional web application running quickly.
+
+In this guide, we will discuss how to install Laravel on Ubuntu 14.04. We will be using Nginx as our web server and will be working with the most recent version of Laravel at the time of this writing, version 4.2.
+
+## Install the Backend Components
+The first thing that we need to do to get started with Laravel is install the stack that will support it. We can do this through Ubuntu's default repositories.
+
+First, we need to update our local package index to make sure we have a fresh list of the available packages. Then we can install the necessary components:
+```
+sudo apt-get update
+sudo apt-get install nginx php5-fpm php5-cli php5-mcrypt git
+```
+This will install Nginx as our web server along with the PHP tools needed to actually run the Laravel code. We also install git because the composer tool, the dependency manager for PHP that we will use to install Laravel, will use it to pull down packages.
+
+## Modify the PHP Configuration
+Now that we have our components installed, we can start to configure them. We will start with PHP, which is fairly straight forward.
+
+The first thing that we need to do is open the main PHP configuration file for the PHP-fpm processor that Nginx uses. Open this with sudo privileges in your text editor:
+```
+sudo nano /etc/php5/fpm/php.ini
+```
+We only need to modify one value in this file. Search for the `cgi.fix_pathinfo` parameter. This will be commented out and set to "1". We need to uncomment this and set it to "0":
+```
+cgi.fix_pathinfo=0
+```
+This tells PHP not to try to execute a similar named script if the requested file name cannot be found. This is very important because allowing this type of behavior could allow an attacker to craft a specially designed request to try to trick PHP into executing code that it should not.
+
+When you are finished, save and close the file.
+
+The last piece of PHP administration that we need to do is explicitly enable the MCrypt extension, which Laravel depends on. We can do this by using the php5enmod command, which lets us easily enable optional modules:
+```
+sudo php5enmod mcrypt
+```
+Now, we can restart the php5-fpm service in order to implement the changes that we've made:
+```
+sudo service php5-fpm restart
+```
+Our PHP is now completely configured and we can move on.
