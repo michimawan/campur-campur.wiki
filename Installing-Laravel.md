@@ -41,4 +41,7 @@ Alternatively, you may also install Laravel by issuing the Composer `create-proj
 ```
 composer create-project --prefer-dist laravel/laravel blog
 ```
+### Directory Permissions
+
+After installing Laravel, you may need to configure some permissions. Directories within the `storage` and the `bootstrap/cache` directories should be writable by your web server or Laravel will not run. If you are using the Homestead virtual machine, these permissions should already be set.
 
