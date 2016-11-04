@@ -30,7 +30,6 @@ For Sublime-Text-3:
 ```
 [
     { "keys": ["ctrl+shift+r"], "command": "reveal_in_side_bar"},
-    { "keys": ["ctrl+shift+c"], "command": "get_woi_test"}
 ]
 ```
 
