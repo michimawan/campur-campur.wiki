@@ -31,6 +31,7 @@ For Sublime-Text-3:
 [
     { "keys": ["ctrl+shift+r"], "command": "reveal_in_side_bar"},
     { "keys": ["ctrl+shift+f5"], "command": "refresh_folder_list" },
+    { "keys": ["alt+shift+f"], "command": "reindent", "args": {"single_line": false}}
 ]
 ```
 
